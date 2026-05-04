@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>لعبة الطعام الصحي</title>
+<style>
+body {
+    font-family: 'Arial', sans-serif;
+    background: #f0f8ff;
+    text-align: center;
+    padding: 20px;
+}
+.container {
+    max-width: 800px;
+    margin: auto;
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 0 10px gray;
+}
+h1 { color: #2c3e50; }
+button {
+    padding: 10px 15px;
+    margin: 10px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+}
+.correct { color: green; font-weight: bold; }
+.wrong { color: red; font-weight: bold; }
+.drop-zone {
+    border: 2px dashed #555;
+    padding: 20px;
+    margin: 10px;
+}
+.draggable {
+    padding: 10px;
+    background: #ddd;
+    margin: 5px;
+    cursor: grab;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>إعداد الأستاذة ندى</h1>
+
+<p id="paragraph">
+أَنَا اسْمِي أَيَان. أَنَا مِنَ الْهِنْدِ، وَأَدْرُسُ فِي مَدْرَسَةِ جِيمْس مِلِّينِيُوم بِالشَّارِقَةِ...
+الْفَوَاكِهُ وَالْخُضْرَوَاتُ مُهِمَّةٌ وَمُفِيدَةٌ وَصِحِّيَّةٌ.
+</p>
+
+<button onclick="speakText(document.getElementById('paragraph').innerText)">🔊 استمع للفقرة</button>
+
+<hr>
+
+<h2>السؤال 1 (اختياري) - 5 نقاط</h2>
+<p id="q1">ما هو الطعام الصحي؟</p>
+<button onclick="checkQ1(true)">الطعام المفيد للجسم</button>
+<button onclick="checkQ1(false)">الطعام الضار</button>
+<br>
+<button onclick="speakText(document.getElementById('q1').innerText)">🔊</button>
+<p id="result1"></p>
+
+<hr>
+
+<h2>السؤال 2 (صح / خطأ) - 5 نقاط</h2>
+<p id="q2">الوجبات السريعة صحية.</p>
+<button onclick="checkQ2(false)">صح</button>
+<button onclick="checkQ2(true)">خطأ</button>
+<br>
+<button onclick="speakText(document.getElementById('q2').innerText)">🔊</button>
+<p id="result2"></p>
+
+<hr>
+
+<h2>السؤال 3 (سحب وإفلات) - 5 نقاط</h2>
+<p id="q3">اسحب الطعام الصحي إلى المكان الصحيح:</p>
+
+<div class="draggable" draggable="true" ondragstart="drag(event)" id="banana">موز</div>
+<div class="draggable" draggable="true" ondragstart="drag(event)" id="burger">برجر</div>
+
+<div class="drop-zone" ondrop="drop(event)" ondragover="allowDrop(event)">
+ضع هنا الطعام الصحي
+</div>
+
+<button onclick="speakText(document.getElementById('q3').innerText)">🔊</button>
+<p id="result3"></p>
+
+<h2 id="score">النقاط: 0</h2>
+
+</div>
+
+<script>
+
+let score = 0;
+
+// الصوت
+function speakText(text) {
+    let speech = new SpeechSynthesisUtterance(text);
+    speech.lang = "ar-SA";
+    speech.rate = 0.8;
+    speechSynthesis.speak(speech);
+}
+
+// تصفيق
+function clap() {
+    let audio = new Audio("https://www.soundjay.com/human/applause-8.mp3");
+    audio.play();
+}
+
+// سؤال 1
+function checkQ1(correct) {
+    if(correct){
+        document.getElementById("result1").innerHTML = "👏 أحسنت";
+        document.getElementById("result1").className="correct";
+        score +=5;
+        clap();
+    } else {
+        document.getElementById("result1").innerHTML = "🔴 أعد المحاولة";
+        document.getElementById("result1").className="wrong";
+    }
+    updateScore();
+}
+
+// سؤال 2
+function checkQ2(correct) {
+    if(correct){
+        document.getElementById("result2").innerHTML = "👏 أحسنت";
+        document.getElementById("result2").className="correct";
+        score +=5;
+        clap();
+    } else {
+        document.getElementById("result2").innerHTML = "🔴 أعد المحاولة";
+        document.getElementById("result2").className="wrong";
+    }
+    updateScore();
+}
+
+// السحب والإفلات
+function allowDrop(ev) {
+    ev.preventDefault();
+}
+
+function drag(ev) {
+    ev.dataTransfer.setData("text", ev.target.id);
+}
+
+function drop(ev) {
+    ev.preventDefault();
+    let data = ev.dataTransfer.getData("text");
+
+    
